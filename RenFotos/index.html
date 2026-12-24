@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Renombrar Fotos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='m21 17-5-5-9 7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <main class="viewer">
+    <header class="topbar">
+      <h1>Renombrar Fotos</h1>
+      <div class="progress" aria-live="polite">
+        <span id="progressText">Sin carpeta de origen</span>
+        <div class="bar"><div id="progressBar"></div></div>
+      </div>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomOut" title="Alejar (−)" aria-label="Alejar">−</button>
+        <button type="button" id="zoomReset" title="Ajustar a la ventana (0)">100%</button>
+        <button type="button" id="zoomIn" title="Acercar (+)" aria-label="Acercar">+</button>
+      </div>
+      <button class="ghost" id="themeBtn" type="button" title="Cambiar tema">◐</button>
+    </header>
+
+    <div class="stage" id="stage">
+      <img id="photo" alt="Foto actual" hidden>
+      <div class="empty" id="empty">
+        <strong>Elige una carpeta de origen</strong>
+        <span>Las fotos aparecerán aquí, de a una, en orden alfabético.</span>
+      </div>
+    </div>
+
+    <div class="filmstrip" id="strip" aria-label="Próximas fotos"></div>
+  </main>
+
+  <aside class="panel">
+    <section class="card">
+      <h2>Carpetas</h2>
+      <div class="folder">
+        <label for="origen">Origen</label>
+        <div class="row">
+          <input id="origen" autocomplete="off" spellcheck="false" placeholder="C:\Fotos\Sin renombrar">
+          <button type="button" id="origenBtn">Examinar</button>
+        </div>
+      </div>
+      <div class="folder">
+        <label for="destino">Destino</label>
+        <div class="row">
+          <input id="destino" autocomplete="off" spellcheck="false" placeholder="C:\Fotos\Renombradas">
+          <button type="button" id="destinoBtn">Examinar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Datos</h2>
+      <label class="field wide"><span>Sondaje</span>
+        <input data-key="sondaje" autocomplete="off" spellcheck="false" placeholder="Ej: SD-001">
+      </label>
+      <div class="grid">
+        <label class="field"><span>Tipo</span>
+          <select data-key="tipo">
+            <option>Uncut</option>
+            <option>Cut</option>
+            <option>Special Photos</option>
+            <option>SRK</option>
+            <option>RTS</option>
+          </select>
+        </label>
+        <label class="field" data-field="nbox"><span>Nº Box</span>
+          <select data-key="nbox">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+        <label class="field" data-field="f1"><span></span>
+          <input data-key="f1" autocomplete="off" inputmode="numeric">
+        </label>
+        <label class="field" data-field="f2"><span></span>
+          <input data-key="f2" autocomplete="off" list="wetdry">
+        </label>
+        <label class="field" data-field="f3"><span></span>
+          <input data-key="f3" autocomplete="off" inputmode="numeric">
+        </label>
+        <label class="field" data-field="f4"><span></span>
+          <input data-key="f4" autocomplete="off" inputmode="numeric">
+        </label>
+        <label class="field" data-field="desde"><span></span>
+          <input data-key="desde" autocomplete="off" inputmode="decimal">
+        </label>
+        <label class="field" data-field="hasta"><span></span>
+          <input data-key="hasta" autocomplete="off" inputmode="decimal">
+        </label>
+      </div>
+      <datalist id="wetdry"><option value="Wet"><option value="Dry"></datalist>
+    </section>
+
+    <section class="card result">
+      <div class="kv"><span>Archivo actual</span><code id="currentName">—</code></div>
+      <div class="kv"><span>Nombre nuevo</span><code id="newName" class="new">—</code></div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="primary" id="renameBtn" disabled>Renombrar y siguiente <kbd>Enter</kbd></button>
+        <button type="button" id="undoBtn" disabled>Deshacer <kbd>Alt+Z</kbd></button>
+      </div>
+    </section>
+
+    <section class="card history">
+      <h2>Últimos renombrados</h2>
+      <ol id="historyList"><li class="muted">Todavía no hay cambios en esta sesión.</li></ol>
+    </section>
+
+    <p class="shortcuts"><kbd>Enter</kbd> renombrar · <kbd>Esc</kbd> reiniciar valores del tipo · <kbd>Alt+Z</kbd> deshacer</p>
+  </aside>
+</div>
+
+<dialog id="browser">
+  <form method="dialog" class="dlg">
+    <header>
+      <h3 id="browserTitle">Elegir carpeta</h3>
+      <input id="browserPath" autocomplete="off" spellcheck="false" aria-label="Ruta">
+    </header>
+    <ul id="browserList"></ul>
+    <footer>
+      <button type="button" id="browserUp">↑ Subir</button>
+      <span class="spacer"></span>
+      <button type="button" id="browserCancel">Cancelar</button>
+      <button type="button" class="primary" id="browserPick">Elegir esta carpeta</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
